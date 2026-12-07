@@ -461,23 +461,25 @@ export default function ApsPage() {
                   </div>
                 </div>
 
-                <div className="aps-device-badges">
-                  {device.isTetherAllowed && (
-                    <span className="aps-status-pill tether">
-                      {t('aps.tetherAllowed')}
-                    </span>
-                  )}
-                  {device.isBypassed && (
-                    <span className="aps-status-pill bypassed">
-                      {t('aps.bypassed')}
-                    </span>
-                  )}
-                  {device.isOnline && (
-                    <span className="aps-status-pill online">
-                      {t('aps.online')}
-                    </span>
-                  )}
-                </div>
+                {(device.isTetherAllowed || device.isBypassed || device.isOnline) && (
+                  <div className="aps-device-badges">
+                    {device.isOnline && (
+                      <span className="aps-status-pill online">
+                        {t('aps.online')}
+                      </span>
+                    )}
+                    {device.isBypassed && (
+                      <span className="aps-status-pill bypassed">
+                        {t('aps.bypassed')}
+                      </span>
+                    )}
+                    {device.isTetherAllowed && (
+                      <span className="aps-status-pill tether">
+                        {t('aps.tetherAllowed')}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

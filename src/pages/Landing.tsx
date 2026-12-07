@@ -377,7 +377,7 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  <h3 className="landing-router-name">
+                  <h3 className="landing-router-name" title={router.name || 'MikroTik Router'}>
                     {router.name || 'MikroTik Router'}
                   </h3>
                 </div>
