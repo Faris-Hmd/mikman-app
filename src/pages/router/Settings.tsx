@@ -443,7 +443,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="settings-form-group">
+            <div className="settings-form-group settings-form-group-full">
               <label className="settings-form-label">{t('settings.timezoneLabel')}</label>
               <div className="settings-input-wrapper">
                 <select
