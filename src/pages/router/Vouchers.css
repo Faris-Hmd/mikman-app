@@ -825,19 +825,24 @@
 .batch-detail-header {
   background-color: var(--modal-bg);
   background: var(--modal-bg);
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
-  gap: 12px;
+  gap: 10px;
+}
+
+.batch-detail-title-wrap {
+  min-width: 0;
+  flex: 1;
 }
 
 .batch-detail-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: var(--primary-bg-subtle);
   color: var(--primary-text);
   display: flex;
@@ -854,27 +859,54 @@
 }
 
 .batch-detail-subtitle {
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.batch-detail-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: var(--modal-bg);
+  background: var(--modal-bg);
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  flex-shrink: 0;
+}
+
+.batch-total-pill {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.batch-total-pill strong {
+  color: var(--foreground);
+  font-weight: 800;
 }
 
 .batch-header-action-btns {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .batch-header-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 16px;
-  min-width: 88px;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 8px;
-  font-size: var(--font-base);
+  font-size: var(--font-xs);
   font-weight: 700;
   border: none;
   cursor: pointer;
@@ -1200,8 +1232,8 @@
 
   .batch-header-btn {
     width: auto !important;
-    min-width: 76px !important;
-    height: 32px !important;
+    min-width: 0 !important;
+    height: 30px !important;
     padding: 0 10px !important;
     gap: 5px !important;
     border-radius: 8px !important;

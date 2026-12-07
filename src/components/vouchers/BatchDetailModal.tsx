@@ -31,7 +31,6 @@ import {
   type ExpiredVoucher,
 } from '../../api';
 import { PrintConfigModal } from './PrintConfigModal';
-import { BatchRing } from './BatchRing';
 
 interface BatchDetailModalProps {
   selectedBatch: VoucherBatch | null;
@@ -193,9 +192,11 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   const expiredCount = selectedBatch.expiredCount ?? expiredVouchers.length;
   const totalCount = selectedBatch.originalCount ?? (unusedCount + activeCount + expiredCount);
   const cleanComment = selectedBatch.cleanComment ?? selectedBatch.comment;
-  const metaParts = [
+  const subtitleParts = [
+    batchAge,
+    selectedBatch.formattedPrice,
+    selectedBatch.validityBadge,
     selectedBatch.dataBadge,
-    selectedBatch.rateLimit,
   ].filter(Boolean);
 
   return (
@@ -220,24 +221,34 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         >
           <div className="sheet-drag-handle" />
 
-          {/* Modal Header */}
+          {/* Modal Header — clean title + close only */}
           <div className="batch-detail-header">
             <div className="drawer-title-group">
               <div className="batch-detail-icon">
-                <Layers size={18} />
+                <Layers size={16} />
               </div>
-              <div>
+              <div className="batch-detail-title-wrap">
                 <h3 className="drawer-title">
                   {selectedBatch.profile}
                 </h3>
                 <div className="batch-detail-subtitle">
-                  {batchAge}
-                  {selectedBatch.formattedPrice ? ` • ${selectedBatch.formattedPrice}` : ''}
-                  {selectedBatch.validityBadge ? ` • ${selectedBatch.validityBadge}` : ''}
+                  {subtitleParts.join(' · ')}
+                  {cleanComment ? ` · ${cleanComment}` : ''}
                 </div>
               </div>
             </div>
 
+            <button
+              onClick={onClose}
+              className="batch-detail-close-btn"
+              aria-label="Close"
+            >
+              <X size={17} />
+            </button>
+          </div>
+
+          {/* Compact Action Bar */}
+          <div className="batch-detail-actions-bar">
             <div className="batch-header-action-btns">
               {/* Print PDF Button */}
               <button
@@ -245,7 +256,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
                 title={t('batch.printPdf') || t('batch.printBtn') || 'Print'}
                 className="batch-header-btn print"
               >
-                <Printer size={15} />
+                <Printer size={14} />
                 <span>{t('batch.printBtn') || t('batch.printPdf') || 'Print'}</span>
               </button>
 
@@ -258,9 +269,9 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
                   className="batch-header-btn cleanup"
                 >
                   {isCleaningExpired ? (
-                    <Loader2 size={15} className="animate-spin" />
+                    <Loader2 size={14} className="animate-spin" />
                   ) : (
-                    <Sparkles size={15} />
+                    <Sparkles size={14} />
                   )}
                   <span>{t('batch.cleanupExpired') || 'Clean Expired'}</span>
                 </button>
@@ -275,70 +286,18 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
                   className="batch-header-btn delete"
                 >
                   {isDeletingBatch ? (
-                    <Loader2 size={15} className="animate-spin" />
+                    <Loader2 size={14} className="animate-spin" />
                   ) : (
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   )}
                   <span>{t('common.delete') || 'Delete'}</span>
                 </button>
               )}
-
-              <button
-                onClick={onClose}
-                className="batch-detail-close-btn"
-              >
-                <X size={18} />
-              </button>
             </div>
-          </div>
 
-          {/* Batch Info Strip */}
-          <div className="batch-detail-info-strip">
-            <BatchRing
-              originalCount={totalCount}
-              unusedCount={unusedCount}
-              activeCount={activeCount}
-              expiredCount={expiredCount}
-            />
-            <div className="batch-detail-info-body">
-              <div className="batch-stats-summary">
-                <span className="batch-stat-item">
-                  <strong>{totalCount}</strong> {t('batch.totalVouchers')}
-                </span>
-                <span className="batch-stat-sep" aria-hidden="true">·</span>
-                <span className="batch-stat-item">
-                  <strong>{unusedCount}</strong> {t('batch.statusUnused')}
-                </span>
-                <span className="batch-stat-sep" aria-hidden="true">·</span>
-                <span className="batch-stat-item">
-                  <strong>{activeCount}</strong> {t('batch.statusActive')}
-                </span>
-                {expiredCount > 0 && (
-                  <>
-                    <span className="batch-stat-sep" aria-hidden="true">·</span>
-                    <span className="batch-stat-item">
-                      <strong>{expiredCount}</strong> {t('batch.statusExpired')}
-                    </span>
-                  </>
-                )}
-              </div>
-              {(cleanComment || metaParts.length > 0) && (
-                <div className="batch-detail-info-meta">
-                  {metaParts.map((part, idx) => (
-                    <React.Fragment key={idx}>
-                      {idx > 0 && <span aria-hidden="true">·</span>}
-                      <span>{part}</span>
-                    </React.Fragment>
-                  ))}
-                  {cleanComment && (
-                    <>
-                      {metaParts.length > 0 && <span aria-hidden="true">·</span>}
-                      <span className="batch-detail-info-comment">{cleanComment}</span>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+            <span className="batch-total-pill">
+              <strong>{totalCount}</strong> {t('batch.totalVouchers')}
+            </span>
           </div>
 
           {/* Status Tabs */}
