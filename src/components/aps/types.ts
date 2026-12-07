@@ -3,9 +3,11 @@ export type DeviceCategory = 'mobile' | 'laptop' | 'ap' | 'printer' | 'tv' | 'ot
 export interface DeviceItem {
   id?: string;
   bindingId?: string;
+  tetherId?: string;
   mac: string;
   ip?: string;
   isBypassed: boolean;
+  isTetherAllowed?: boolean;
   category: DeviceCategory;
   comment?: string;
   name?: string;

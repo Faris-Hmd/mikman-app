@@ -11,6 +11,7 @@ import AppShell from './components/layout/AppShell';
 import AuthCallback from './pages/AuthCallback';
 import LandingPage from './pages/Landing';
 import AccountPage from './pages/Account';
+import WireguardPage from './pages/Wireguard';
 import RegisterRouterPage from './pages/RegisterRouter';
 import RouterDashboardPage from './pages/router/Dashboard';
 import VouchersPage from './pages/router/Vouchers';
@@ -29,6 +30,7 @@ function AppRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/wireguard" element={<WireguardPage />} />
         <Route path="/register-router" element={<RegisterRouterPage />} />
         
         {/* Router-scoped routes */}

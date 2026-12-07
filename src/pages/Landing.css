@@ -24,37 +24,44 @@
 }
 
 .landing-refresh-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border-radius: 8px;
-  background-color: var(--slate-btn-bg);
-  color: var(--slate-btn-text);
+  background-color: var(--primary-bg-subtle);
+  color: var(--primary-text);
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .landing-refresh-btn:hover {
-  background-color: var(--slate-btn-hover);
+  background-color: var(--primary);
+  color: var(--white);
 }
 
 .landing-add-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 7px 14px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: 8px;
   background-color: var(--primary);
   color: var(--white);
   border: none;
   font-weight: 700;
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
+  line-height: 1;
   cursor: pointer;
   text-decoration: none;
-  transition: opacity 0.15s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .landing-add-btn:hover {
@@ -227,21 +234,22 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--slate-btn-bg);
-  color: var(--slate-btn-text);
+  background: var(--primary-bg-subtle);
+  color: var(--primary-text);
   border: none;
   border-radius: 8px;
   font-family: inherit;
   font-size: var(--font-xs);
   font-weight: 700;
-  padding: 7px 11px;
+  padding: 6px 10px;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .landing-filter-btn:hover,
 .landing-filter-btn.open {
-  background: var(--slate-btn-hover);
+  background: var(--primary);
+  color: var(--white);
 }
 
 .landing-filter-icon {
@@ -412,44 +420,44 @@
   text-overflow: ellipsis;
 }
 
-/* Stats Panel: Top Horizontal Row + Bottom Rings Row */
+/* Stats Panel: Single Row (Stacked Stats + Side-by-Side Rings) */
 .landing-stats-panel {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.landing-stats-top-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--glass-border);
+.landing-stats-stack {
+  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+.landing-stats-stack .landing-stat-item + .landing-stat-item {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-border);
 }
 
 .landing-stats-rings-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  align-items: center;
-}
-
-.landing-ring-stat {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 7px;
-  min-width: 0;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .landing-mini-ring {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -465,13 +473,13 @@
 .landing-mini-ring-track {
   fill: none;
   stroke: var(--glass-border-strong);
-  stroke-width: 3.2;
+  stroke-width: 3.5;
 }
 
 .landing-mini-ring-fill {
   fill: none;
   stroke: var(--primary-text);
-  stroke-width: 3.2;
+  stroke-width: 3.5;
   stroke-linecap: round;
   transition: stroke-dasharray 0.35s ease;
 }
@@ -488,13 +496,19 @@
   stroke: var(--danger);
 }
 
-.landing-mini-ring-val {
+.landing-mini-ring-content {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 9.5px;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.landing-mini-ring-val {
+  font-size: 11px;
   font-weight: 800;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
@@ -507,6 +521,14 @@
 
 .landing-mini-ring-val.crit {
   color: var(--danger-text);
+}
+
+.landing-mini-ring-name {
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* 2x2 Stats Grid (used by skeleton loader) */
@@ -569,13 +591,30 @@
     font-size: var(--font-xs);
   }
 
+  .landing-stats-panel {
+    gap: 8px;
+  }
+
+  .landing-stats-rings-row {
+    gap: 6px;
+  }
+
   .landing-mini-ring {
-    width: 34px;
-    height: 34px;
+    width: 46px;
+    height: 46px;
   }
 
   .landing-mini-ring-val {
-    font-size: 9px;
+    font-size: 10px;
+  }
+
+  .landing-mini-ring-name {
+    font-size: 7.5px;
+  }
+
+  .skeleton-ring {
+    width: 46px;
+    height: 46px;
   }
 }
 
@@ -590,7 +629,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--font-2xs);
+  font-size: var(--font-3xs);
   color: var(--text-muted);
   font-weight: 600;
   white-space: nowrap;
@@ -600,7 +639,7 @@
 }
 
 .landing-stat-mini-value {
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
   font-weight: 800;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
@@ -728,5 +767,12 @@
   width: 100%;
   height: 20px;
   border-radius: 6px;
+}
+
+.skeleton-ring {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 

@@ -315,27 +315,195 @@
   cursor: not-allowed;
 }
 
-/* ─── Hardware Overview Strip ─── */
-.settings-hardware-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
+/* ─── Hero Router Showcase Card (matches Dashboard) ─── */
+.settings-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
 }
 
-@media (max-width: 480px) {
-  .settings-hardware-strip {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.settings-hero-visual {
+  width: 112px;
+  height: 112px;
+  border-radius: 14px;
+  background: var(--secondary);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  flex-shrink: 0;
 }
 
-.settings-hw-dot {
+.settings-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+}
+
+.settings-hero-img-fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--glass-border, rgba(255, 255, 255, 0.1));
+}
+
+.settings-hero-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-hero-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.settings-hero-status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.settings-hero-status-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  display: inline-block;
+  flex-shrink: 0;
 }
-.settings-hw-dot.online { background: var(--success); }
-.settings-hw-dot.offline { background: var(--danger); }
+
+.settings-hero-status-dot.online {
+  background: var(--success-text);
+  box-shadow: 0 0 0 3px var(--success-bg-subtle);
+}
+
+.settings-hero-status-dot.offline {
+  background: var(--danger-text);
+}
+
+.settings-hero-sep {
+  opacity: 0.45;
+}
+
+.settings-hero-model {
+  letter-spacing: 0.03em;
+}
+
+.settings-hero-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-hero-clock {
+  flex-shrink: 0;
+  text-align: end;
+}
+
+.settings-hero-time {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.settings-hero-date {
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.settings-hero-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.settings-hero-meta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.settings-hero-meta-label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.settings-hero-meta-val {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .settings-hero-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  .settings-hero-visual {
+    width: 56px;
+    height: 56px;
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  .settings-hero-content {
+    gap: 6px;
+  }
+
+  .settings-hero-title {
+    font-size: 1.05rem;
+  }
+
+  .settings-hero-time {
+    font-size: 0.95rem;
+  }
+
+  .settings-hero-meta-row {
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .settings-hero-meta-label,
+  .settings-hero-meta-val {
+    font-size: var(--font-2xs);
+  }
+}
 
 /* ─── Settings Helper Layouts & Classes ─── */
 .settings-footer-actions {
@@ -380,67 +548,6 @@
 }
 
 
-
-.settings-hw-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.settings-hw-info-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.settings-hw-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 6px;
-  flex-shrink: 0;
-}
-
-.settings-hw-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.settings-hw-titles {
-  min-width: 0;
-}
-
-.settings-hw-model {
-  font-size: var(--font-lg);
-  font-weight: 800;
-  color: var(--foreground);
-}
-
-.settings-hw-sn {
-  font-size: var(--font-sm);
-  color: var(--text-muted);
-  font-family: monospace;
-  font-weight: 600;
-}
-
-.settings-hw-health-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--success);
-  margin-right: 4px;
-}
-
-[dir="rtl"] .settings-hw-health-dot {
-  margin-right: 0;
-  margin-left: 4px;
-}
 
 .settings-modal-dialog {
   max-width: 580px;

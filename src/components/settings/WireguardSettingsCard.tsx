@@ -136,18 +136,33 @@ export const WireguardSettingsCard: React.FC<WireguardSettingsCardProps> = ({
     const email = currentUserEmail.toLowerCase().trim();
     if (!email) return;
 
-    const hasCached = Boolean(slotConfigs[slot]);
-    if (!hasCached || forceSpinner) {
+    const defaultName = slot === 'phone' ? 'Admin Phone' : 'Admin PC';
+    const savedName =
+      localStorage.getItem(`@wg_dev_name_${slot}_${email}`) || defaultName;
+    const privKey = getOrCreateUserPrivateKey(email, slot);
+    const pubKey = getPublicKeyFromPrivateKey(privKey);
+
+    // Immediately render local config so there is zero blocking spinner
+    if (!slotConfigs[slot] && !forceSpinner) {
+      generateUserVpnConfig(
+        email,
+        profiles,
+        undefined,
+        undefined,
+        undefined,
+        slot,
+        privKey,
+        undefined,
+        undefined,
+        slot === 'phone'
+      ).then((localConfig) => {
+        setSlotConfigs((prev) => (prev[slot] ? prev : { ...prev, [slot]: localConfig }));
+      });
+    } else if (forceSpinner) {
       setIsGenerating(true);
     }
+
     try {
-      const defaultName = slot === 'phone' ? 'Admin Phone' : 'Admin PC';
-      const savedName =
-        localStorage.getItem(`@wg_dev_name_${slot}_${email}`) || defaultName;
-
-      const privKey = getOrCreateUserPrivateKey(email, slot);
-      const pubKey = getPublicKeyFromPrivateKey(privKey);
-
       const serverConfig = await fetchUserVpnConfigAPI(pubKey, savedName, slot, false);
 
       if (serverConfig && (serverConfig as any).deviceName) {
@@ -225,16 +240,39 @@ export const WireguardSettingsCard: React.FC<WireguardSettingsCardProps> = ({
         activeSlot === 'phone'
       );
 
+      const resolvedClientIp = serverConfig?.clientIp || config.clientIp;
       setSlotConfigs((prev) => ({
         ...prev,
         [activeSlot]: {
           ...config,
-          clientIp: serverConfig?.clientIp || config.clientIp,
+          clientIp: resolvedClientIp,
           allowedIps: serverConfig?.allowedIps || config.allowedIps,
         },
       }));
 
-      await mutatePeersList();
+      // Optimistically update peer list so UI transitions immediately without waiting for a 2nd round-trip
+      mutatePeersList(
+        (current = []) => {
+          const filtered = current.filter(
+            (p) => p.publicKey.trim() !== pubKey.trim() && p.deviceType !== activeSlot
+          );
+          return [
+            ...filtered,
+            {
+              publicKey: pubKey,
+              clientIp: resolvedClientIp,
+              name: nameToSave,
+              deviceType: activeSlot,
+              latestHandshake: 0,
+              lastHandshakeHuman: 'Never',
+              isOnline: false,
+              transferRx: 0,
+              transferTx: 0,
+            },
+          ];
+        },
+        { revalidate: true }
+      );
       mutate('user-vpn-peers-status');
 
       setSavedDeviceName(nameToSave);
@@ -279,7 +317,14 @@ export const WireguardSettingsCard: React.FC<WireguardSettingsCardProps> = ({
             return next;
           });
           setKeyVersion((v) => v + 1);
-          await mutatePeersList();
+          // Optimistically remove deleted peer from cache
+          mutatePeersList(
+            (current = []) =>
+              current.filter(
+                (p) => p.publicKey.trim() !== targetPubKey && p.deviceType !== activeSlot
+              ),
+            { revalidate: true }
+          );
           mutate('user-vpn-peers-status');
         } catch (err: any) {
           setSaveError(err?.message || 'Failed to delete WireGuard peer');
@@ -293,7 +338,7 @@ export const WireguardSettingsCard: React.FC<WireguardSettingsCardProps> = ({
   const linuxQuickCmd = useMemo(() => {
     if (!vpnConfig?.confText) return '';
     const b64 = btoa(vpnConfig.confText);
-    return `sudo wg-quick down mikman 2>/dev/null; echo "${b64}" | base64 -d | sudo tee /etc/wireguard/mikman.conf > /dev/null && sudo wg-quick up mikman`;
+    return `sudo systemctl stop wg-quick@mikman 2>/dev/null; sudo wg-quick down mikman 2>/dev/null; sudo ip link delete mikman 2>/dev/null; sudo mkdir -p /etc/wireguard && echo "${b64}" | base64 -d | sudo tee /etc/wireguard/mikman.conf > /dev/null && sudo chmod 600 /etc/wireguard/mikman.conf && (sudo systemctl enable --now wg-quick@mikman 2>/dev/null || sudo wg-quick up mikman)`;
   }, [vpnConfig]);
 
   const handshakeLabel = registeredPeer?.lastHandshakeHuman || (t('vpnModal.never') || 'Never');

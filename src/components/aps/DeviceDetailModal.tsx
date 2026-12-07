@@ -11,6 +11,7 @@ import {
   HardDrive,
   Activity,
   Layers,
+  Share2,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { DeviceItem, PortForwardRule } from './types';
@@ -20,6 +21,7 @@ interface DeviceDetailModalProps {
   onClose: () => void;
   portForwardMap: Map<string, PortForwardRule>;
   onToggleBypass: (device: DeviceItem) => Promise<void>;
+  onToggleTether: (device: DeviceItem) => Promise<void>;
   onTogglePortForward: (device: DeviceItem, rule?: PortForwardRule) => Promise<void>;
 }
 
@@ -28,6 +30,7 @@ export const DeviceDetailModal: React.FC<DeviceDetailModalProps> = ({
   onClose,
   portForwardMap,
   onToggleBypass,
+  onToggleTether,
   onTogglePortForward,
 }) => {
   const { t, isRtl } = useLanguage();
@@ -35,11 +38,14 @@ export const DeviceDetailModal: React.FC<DeviceDetailModalProps> = ({
   const [copiedField, setCopiedField] = useState<'ip' | 'mac' | null>(null);
   const [isBypassSubmitting, setIsBypassSubmitting] = useState(false);
   const [bypassError, setBypassError] = useState<string | null>(null);
+  const [isTetherSubmitting, setIsTetherSubmitting] = useState(false);
+  const [tetherError, setTetherError] = useState<string | null>(null);
   const [isPfSubmitting, setIsPfSubmitting] = useState(false);
   const [pfError, setPfError] = useState<string | null>(null);
 
   useEffect(() => {
     setBypassError(null);
+    setTetherError(null);
     setPfError(null);
     setCopiedField(null);
   }, [device?.id, device?.mac]);
@@ -65,6 +71,21 @@ export const DeviceDetailModal: React.FC<DeviceDetailModalProps> = ({
       setBypassError(err?.message || 'Failed to update bypass');
     } finally {
       setIsBypassSubmitting(false);
+    }
+  };
+
+  const handleToggleTetherClick = async () => {
+    if (isTetherSubmitting) return;
+    setIsTetherSubmitting(true);
+    setTetherError(null);
+
+    try {
+      await onToggleTether(device);
+      onClose();
+    } catch (err: any) {
+      setTetherError(err?.message || 'Failed to update tethering permission');
+    } finally {
+      setIsTetherSubmitting(false);
     }
   };
 
@@ -201,6 +222,33 @@ export const DeviceDetailModal: React.FC<DeviceDetailModalProps> = ({
           {bypassError && (
             <div className="aps-error-msg">
               {bypassError}
+            </div>
+          )}
+
+          {/* Tethering (TTL Bypass) Toggle */}
+          <div className="aps-detail-row">
+            <div className="aps-detail-label">
+              <Share2 size={13} className={device.isTetherAllowed ? 'text-purple' : 'text-amber'} />
+              <span>{t('aps.tethering')}</span>
+            </div>
+            <button
+              type="button"
+              className={`${device.isTetherAllowed ? 'aps-btn-danger' : 'aps-btn-primary'} aps-btn-compact`}
+              onClick={handleToggleTetherClick}
+              disabled={isTetherSubmitting}
+            >
+              {isTetherSubmitting ? (
+                <Loader2 size={13} className="animate-spin" />
+              ) : device.isTetherAllowed ? (
+                <span>{t('aps.blockTethering')}</span>
+              ) : (
+                <span>{t('aps.allowTethering')}</span>
+              )}
+            </button>
+          </div>
+          {tetherError && (
+            <div className="aps-error-msg">
+              {tetherError}
             </div>
           )}
 

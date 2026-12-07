@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import useSWR, { mutate } from 'swr';
+import { useNavigate, useParams } from 'react-router-dom';
+import useSWR from 'swr';
 import {
   fetchSingleRouterStatusAPI,
   fetchRouterProfilesWithUserAPI,
@@ -17,9 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
 import { RouterHardwareCard } from '../../components/settings/RouterHardwareCard';
-import { WireguardSettingsCard } from '../../components/settings/WireguardSettingsCard';
 import { TerminalScriptModal } from '../../components/settings/TerminalScriptModal';
-import { getRouterVpnIp } from '../../lib/helpers';
 import { TIMEZONES } from '../../constants/timezones';
 import {
   Settings as SettingsIcon,
@@ -54,26 +52,12 @@ const HARDWARE_MODELS = [
 
 export default function SettingsPage() {
   const { routerId } = useParams<{ routerId: string }>();
-  const location = useLocation();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const isRtl = language === 'ar';
   const { showAlert, showConfirm } = useModal();
   const { user } = useAuth();
   const currentUserEmail = user?.email ? user.email.toLowerCase().trim() : '';
-
-  // Smooth scroll to WireGuard VPN section when navigated with #wireguard hash
-  useEffect(() => {
-    if (location.hash === '#wireguard') {
-      const timer = setTimeout(() => {
-        const el = document.getElementById('wireguard');
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [location.hash]);
 
   const [primaryOwner, setPrimaryOwner] = useState<string>('');
 
@@ -156,11 +140,6 @@ export default function SettingsPage() {
       }
     }
   }, [profilesData, routerId, status]);
-
-  const currentRouter = profilesData?.profiles?.find(
-    (p: any) => String(p.id) === String(routerId) || p.name === routerId
-  );
-  const routerVpnIp = getRouterVpnIp(currentRouter, status as any);
 
   const safeOwners = Array.isArray(infoForm.owners) ? infoForm.owners : [''];
 
@@ -420,18 +399,6 @@ export default function SettingsPage() {
         routerStatus={status}
         infoForm={infoForm}
         liveSsid={status?.wifiName || wifiSsid}
-        onOpenVpnModal={() => {
-          const el = document.getElementById('wireguard');
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }
-        }}
-      />
-
-      {/* ─── WireGuard VPN Configuration & Peer Tunnels ─── */}
-      <WireguardSettingsCard
-        routerId={routerId}
-        routerVpnIp={routerVpnIp || null}
       />
 
       {/* ─── Configuration Sections Grid: Router Identity & Authorized Admin Accounts ─── */}

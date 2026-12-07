@@ -277,6 +277,12 @@
   border: 1px solid var(--primary-border-subtle);
 }
 
+.aps-status-pill.tether {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
 /* ─── Device Detail Modal ─── */
 @keyframes apsOverlayFadeIn {
   from {

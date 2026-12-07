@@ -368,7 +368,7 @@ export async function generateUserVpnConfig(
     '[Interface]',
     `PrivateKey = ${privateKey}`,
     `Address = ${clientAddress}`,
-    'MTU = 1280',
+    'MTU = 1380',
     '',
     '[Peer]',
     `PublicKey = ${serverPublicKey}`,

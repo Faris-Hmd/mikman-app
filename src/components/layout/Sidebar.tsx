@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import useSWR from 'swr';
 import { Ticket, Layers, Users, Laptop, Settings, ChevronLeft, ChevronRight, LogOut, LayoutDashboard, TrendingUp, User, Home, Sun, Moon } from 'lucide-react';
 import BrandLogo from '../ui/BrandLogo';
 import WireguardIcon from '../ui/WireguardIcon';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { fetchRouterProfilesWithUserAPI } from '../../api';
 import LogoutConfirmModal from '../auth/LogoutConfirmModal';
 import './shell.css';
 
@@ -26,12 +24,6 @@ export default function Sidebar({ onClose }: SidebarProps) {
   const [mounted, setMounted] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-
-  const { data: routerProfilesResponse } = useSWR(
-    'router-profiles',
-    fetchRouterProfilesWithUserAPI,
-    { dedupingInterval: 30000, revalidateOnFocus: false }
-  );
 
   const userPhoto = user?.user_metadata?.avatar_url || user?.photoURL || '';
   const userDisplayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.displayName || user?.email?.split('@')[0] || 'Network Admin';
@@ -78,25 +70,14 @@ export default function Sidebar({ onClose }: SidebarProps) {
 
   const collapsed = isMobile ? false : isCollapsed;
 
-  const activeRouterId =
-    routerId ||
-    routerProfilesResponse?.profiles?.[0]?.id ||
-    (routerProfilesResponse as any)?.routers?.[0]?.id;
-
-  const targetVpnHref = activeRouterId
-    ? `/${activeRouterId}/settings#wireguard`
-    : '/register-router';
-
-  const isVpnActive = pathname.includes('/settings') && location.hash === '#wireguard';
-
   const globalItems = [
     { label: t('sidebar.mainPage'), icon: Home, href: '/', isActive: pathname === '/' },
     { label: t('sidebar.accountDetails'), icon: User, href: '/account', isActive: pathname === '/account' },
     {
       label: t('sidebar.vpnAccess') || 'WireGuard VPN',
       icon: WireguardIcon,
-      href: targetVpnHref,
-      isActive: isVpnActive,
+      href: '/wireguard',
+      isActive: pathname === '/wireguard',
       isVpn: true,
     },
   ];
@@ -108,7 +89,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
     { href: `/${routerId}/profiles`, label: t('sidebar.profiles'), icon: Layers },
     { href: `/${routerId}/users`, label: t('sidebar.users'), icon: Users },
     { href: `/${routerId}/aps`, label: t('sidebar.devices'), icon: Laptop },
-    { href: `/${routerId}/settings`, label: t('sidebar.settings'), icon: Settings, isSettings: true },
+    { href: `/${routerId}/settings`, label: t('sidebar.settings'), icon: Settings },
   ] : [];
 
   const SidebarContainer = isMobile ? 'div' : 'aside';
@@ -189,12 +170,6 @@ export default function Sidebar({ onClose }: SidebarProps) {
                 key={item.href}
                 to={item.href}
                 onClick={() => {
-                  if (item.isVpn && pathname.includes('/settings')) {
-                    const el = document.getElementById('wireguard');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }
                   if (isMobile && onClose) onClose();
                 }}
                 className={`shell-nav-link ${item.isActive ? 'active' : ''}`}
@@ -221,9 +196,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
                   </div>
                 )}
                 {routerItems.map(item => {
-                  const isActive = (item as any).isSettings
-                    ? pathname === item.href && location.hash !== '#wireguard'
-                    : pathname === item.href;
+                  const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.href}

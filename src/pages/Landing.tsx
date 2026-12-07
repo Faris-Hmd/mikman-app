@@ -20,7 +20,6 @@ import {
   Clock,
   RefreshCw,
   User as UserIcon,
-  Thermometer,
   Settings,
   KeyRound,
   ArrowUpDown,
@@ -285,18 +284,18 @@ export default function LandingPage() {
                 </div>
                 <div className="skeleton-box skeleton-text-60" />
               </div>
-              <div className="landing-stats-grid-2x2">
-                <div className="landing-stat-item">
-                  <div className="skeleton-box skeleton-stat-sm" />
+              <div className="landing-stats-panel">
+                <div className="landing-stats-stack">
+                  <div className="landing-stat-item">
+                    <div className="skeleton-box skeleton-stat-sm" />
+                  </div>
+                  <div className="landing-stat-item">
+                    <div className="skeleton-box skeleton-stat-sm" />
+                  </div>
                 </div>
-                <div className="landing-stat-item">
-                  <div className="skeleton-box skeleton-stat-sm" />
-                </div>
-                <div className="landing-stat-item">
-                  <div className="skeleton-box skeleton-stat-sm" />
-                </div>
-                <div className="landing-stat-item">
-                  <div className="skeleton-box skeleton-stat-sm" />
+                <div className="landing-stats-rings-row">
+                  <div className="skeleton-box skeleton-ring" />
+                  <div className="skeleton-box skeleton-ring" />
                 </div>
               </div>
             </div>
@@ -348,7 +347,7 @@ export default function LandingPage() {
             const tempPct = !isOnline || Number.isNaN(rawTemp) ? 0 : Math.min(100, Math.max(0, rawTemp));
             const tempTone = !isOnline || Number.isNaN(rawTemp) ? '' : rawTemp >= 80 ? 'crit' : rawTemp >= 65 ? 'warn' : '';
 
-            const ringRadius = 15;
+            const ringRadius = 20;
             const ringCirc = 2 * Math.PI * ringRadius;
             const ramRingFill = ramPct !== null ? (ramPct / 100) * ringCirc : 0;
             const tempRingFill = tempPct > 0 ? (tempPct / 100) * ringCirc : 0;
@@ -383,9 +382,9 @@ export default function LandingPage() {
                   </h3>
                 </div>
 
-                {/* Stats Area: Top Horizontal Row (Users + Uptime), Bottom Row (RAM + Temp Rings) */}
+                {/* Stats Area: Single Row (Stacked Stats + Side-by-Side Rings) */}
                 <div className="landing-stats-panel">
-                  <div className="landing-stats-top-row">
+                  <div className="landing-stats-stack">
                     <div className="landing-stat-item">
                       <span className="landing-stat-mini-label">
                         <Users size={12} />
@@ -404,48 +403,42 @@ export default function LandingPage() {
                   </div>
 
                   <div className="landing-stats-rings-row">
-                    <div className="landing-ring-stat">
-                      <div className="landing-mini-ring">
-                        <svg className="landing-mini-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
-                          <circle className="landing-mini-ring-track" cx={18} cy={18} r={ringRadius} />
-                          {ramRingFill > 0 && (
-                            <circle
-                              className={`landing-mini-ring-fill ${ramTone || 'normal'}`}
-                              cx={18}
-                              cy={18}
-                              r={ringRadius}
-                              strokeDasharray={`${ramRingFill} ${ringCirc}`}
-                            />
-                          )}
-                        </svg>
+                    <div className="landing-mini-ring">
+                      <svg className="landing-mini-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+                        <circle className="landing-mini-ring-track" cx={24} cy={24} r={ringRadius} />
+                        {ramRingFill > 0 && (
+                          <circle
+                            className={`landing-mini-ring-fill ${ramTone || 'normal'}`}
+                            cx={24}
+                            cy={24}
+                            r={ringRadius}
+                            strokeDasharray={`${ramRingFill} ${ringCirc}`}
+                          />
+                        )}
+                      </svg>
+                      <div className="landing-mini-ring-content">
                         <span className={`landing-mini-ring-val ${ramTone}`} dir="ltr">{ramDisplay}</span>
+                        <span className="landing-mini-ring-name">{t('header.ram') || 'RAM'}</span>
                       </div>
-                      <span className="landing-stat-mini-label">
-                        <Cpu size={12} />
-                        <span>{t('header.ram') || 'RAM'}</span>
-                      </span>
                     </div>
 
-                    <div className="landing-ring-stat">
-                      <div className="landing-mini-ring">
-                        <svg className="landing-mini-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
-                          <circle className="landing-mini-ring-track" cx={18} cy={18} r={ringRadius} />
-                          {tempRingFill > 0 && (
-                            <circle
-                              className={`landing-mini-ring-fill temp ${tempTone || 'normal'}`}
-                              cx={18}
-                              cy={18}
-                              r={ringRadius}
-                              strokeDasharray={`${tempRingFill} ${ringCirc}`}
-                            />
-                          )}
-                        </svg>
+                    <div className="landing-mini-ring">
+                      <svg className="landing-mini-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+                        <circle className="landing-mini-ring-track" cx={24} cy={24} r={ringRadius} />
+                        {tempRingFill > 0 && (
+                          <circle
+                            className={`landing-mini-ring-fill temp ${tempTone || 'normal'}`}
+                            cx={24}
+                            cy={24}
+                            r={ringRadius}
+                            strokeDasharray={`${tempRingFill} ${ringCirc}`}
+                          />
+                        )}
+                      </svg>
+                      <div className="landing-mini-ring-content">
                         <span className={`landing-mini-ring-val ${tempTone}`} dir="ltr">{tempDisplay}</span>
+                        <span className="landing-mini-ring-name">{t('header.temp') || 'Temp'}</span>
                       </div>
-                      <span className="landing-stat-mini-label">
-                        <Thermometer size={12} />
-                        <span>{t('header.temp') || 'Temp'}</span>
-                      </span>
                     </div>
                   </div>
                 </div>

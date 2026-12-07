@@ -5,10 +5,13 @@ import {
   fetchIpBindingsAPI,
   fetchNetworkClientsAPI,
   fetchPortForwardsAPI,
+  fetchTetherBypassAPI,
   addIpBindingAPI,
   removeIpBindingAPI,
   addPortForwardAPI,
   removePortForwardAPI,
+  addTetherBypassAPI,
+  removeTetherBypassAPI,
 } from '../../api';
 import { useLanguage } from '../../context/LanguageContext';
 import { DeviceItem, DeviceCategory, PortForwardRule } from '../../components/aps/types';
@@ -87,6 +90,13 @@ export default function ApsPage() {
     { revalidateOnFocus: true }
   );
 
+  // Fetch Tether Bypass list (ttl-bypass address-list)
+  const { data: tetherData, mutate: mutateTether } = useSWR(
+    routerId ? `router-tether-bypass-${routerId}` : null,
+    () => fetchTetherBypassAPI(routerId!),
+    { revalidateOnFocus: true }
+  );
+
   const portForwardMap = useMemo(() => {
     const map = new Map<string, PortForwardRule>();
     const list = Array.isArray(pfData) ? pfData : pfData?.portForwards;
@@ -100,6 +110,19 @@ export default function ApsPage() {
     }
     return map;
   }, [pfData]);
+
+  const tetherMap = useMemo(() => {
+    const map = new Map<string, any>();
+    if (Array.isArray(tetherData)) {
+      tetherData.forEach((entry: any) => {
+        const addr = String(entry.address || '').trim();
+        if (addr && !entry.disabled) {
+          map.set(addr, entry);
+        }
+      });
+    }
+    return map;
+  }, [tetherData]);
 
   // Combined Device list
   const deviceList: DeviceItem[] = useMemo(() => {
@@ -115,12 +138,16 @@ export default function ApsPage() {
         if (!cleanMac) return;
 
         const bId = b.id || b['.id'] || b._id;
+        const ip = b.address || b.ip || '';
+        const tetherEntry = ip ? tetherMap.get(ip) : undefined;
         macMap.set(cleanMac, {
           id: bId,
           bindingId: bId,
+          tetherId: tetherEntry?.id || tetherEntry?.['.id'],
           mac: cleanMac,
-          ip: b.address || b.ip || '',
+          ip,
           isBypassed: b.isBypassed ?? b.type === 'bypassed',
+          isTetherAllowed: Boolean(tetherEntry),
           category: (b.category as DeviceCategory) || 'other',
           comment: b.comment || '',
           name: b.comment || '',
@@ -141,12 +168,23 @@ export default function ApsPage() {
         if (!existing.name && (c.dhcpHostName || c.name)) {
           existing.name = c.dhcpHostName || c.name;
         }
+        if (existing.ip && !existing.isTetherAllowed) {
+          const tetherEntry = tetherMap.get(existing.ip);
+          if (tetherEntry) {
+            existing.isTetherAllowed = true;
+            existing.tetherId = tetherEntry.id || tetherEntry['.id'];
+          }
+        }
       } else {
+        const ip = c.ip || '';
+        const tetherEntry = ip ? tetherMap.get(ip) : undefined;
         macMap.set(cleanMac, {
           id: c.id,
+          tetherId: tetherEntry?.id || tetherEntry?.['.id'],
           mac: cleanMac,
-          ip: c.ip || '',
+          ip,
           isBypassed: false,
+          isTetherAllowed: Boolean(tetherEntry),
           category: 'other',
           comment: c.comment || '',
           name: c.dhcpHostName || c.name || '',
@@ -156,7 +194,7 @@ export default function ApsPage() {
     });
 
     return Array.from(macMap.values());
-  }, [bindingsData, clientsData]);
+  }, [bindingsData, clientsData, tetherMap]);
 
   // Telemetry counts
   const totalCount = deviceList.length;
@@ -186,6 +224,7 @@ export default function ApsPage() {
     mutateBindings();
     mutateClients();
     mutatePortForwards();
+    mutateTether();
   };
 
   const handleToggleBypass = async (device: DeviceItem) => {
@@ -212,6 +251,27 @@ export default function ApsPage() {
       }
     }
     await Promise.all([mutateBindings(), mutateClients()]);
+  };
+
+  const handleToggleTether = async (device: DeviceItem) => {
+    if (!routerId) return;
+    if (device.isTetherAllowed) {
+      const res: any = await removeTetherBypassAPI(routerId, device.tetherId, device.ip || undefined);
+      if (res && res.success === false) {
+        throw new Error(res.error || res.message || 'Failed to remove tether bypass');
+      }
+    } else {
+      const res: any = await addTetherBypassAPI(
+        routerId,
+        device.mac,
+        device.ip || '',
+        device.name || device.comment || device.ip || 'Tether Allowed'
+      );
+      if (res && res.success === false) {
+        throw new Error(res.error || res.message || 'Failed to allow tethering');
+      }
+    }
+    await Promise.all([mutateTether(), mutateClients()]);
   };
 
   const handleTogglePortForward = async (device: DeviceItem, rule?: PortForwardRule) => {
@@ -402,6 +462,11 @@ export default function ApsPage() {
                 </div>
 
                 <div className="aps-device-badges">
+                  {device.isTetherAllowed && (
+                    <span className="aps-status-pill tether">
+                      {t('aps.tetherAllowed')}
+                    </span>
+                  )}
                   {device.isBypassed && (
                     <span className="aps-status-pill bypassed">
                       {t('aps.bypassed')}
@@ -425,6 +490,7 @@ export default function ApsPage() {
         onClose={() => setSelectedDevice(null)}
         portForwardMap={portForwardMap}
         onToggleBypass={handleToggleBypass}
+        onToggleTether={handleToggleTether}
         onTogglePortForward={handleTogglePortForward}
       />
     </div>
