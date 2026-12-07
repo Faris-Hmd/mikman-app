@@ -21,20 +21,28 @@
   }
 }
 
-/* Profiles List & Cards */
+/* Profiles Grid & Cards (matches Devices card style) */
 .profiles-list-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .profiles-list-stack {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
 
 .profile-card-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
   background: var(--card-bg);
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
   cursor: pointer;
@@ -46,18 +54,26 @@
   transform: translateY(-1px);
 }
 
+.profile-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .profile-card-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
   flex: 1;
 }
 
 .profile-card-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: var(--secondary, rgba(255, 255, 255, 0.06));
   color: var(--foreground);
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
@@ -68,79 +84,72 @@
 }
 
 .profile-card-name {
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
   font-weight: 700;
   color: var(--foreground);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 82px;
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
 }
 
 .profile-badge-row {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-width: 0;
-  flex: 1;
-}
-
-.profile-badge-slot-price {
-  width: 46px;
-  flex-shrink: 0;
-  display: flex;
-}
-
-.profile-badge-slot-time {
-  width: 54px;
-  flex-shrink: 0;
-  display: flex;
-}
-
-.profile-badge-slot-data {
-  width: 54px;
-  flex-shrink: 0;
-  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
 }
 
 .profile-meta-badge {
-  width: 100%;
-  font-size: var(--font-2xs);
+  width: auto;
+  font-size: 10px;
   font-weight: 700;
-  padding: 0 2px;
+  padding: 2px 7px;
   border-radius: 5px;
-  height: 19px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   white-space: nowrap;
+  line-height: 1.3;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .profile-meta-badge.price {
   color: var(--success-text);
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.28);
 }
 
 .profile-meta-badge.time {
-  color: var(--cyan-text);
+  color: var(--cyan-text, var(--primary-text));
+  background: var(--primary-bg-subtle);
+  border-color: var(--primary-border-subtle);
 }
 
 .profile-meta-badge.data {
-  color: var(--purple-text);
+  color: var(--purple-text, #a78bfa);
+  background: rgba(139, 92, 246, 0.12);
+  border-color: rgba(139, 92, 246, 0.28);
 }
 
 .profile-meta-badge.vouchers {
   color: var(--warning-text);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
 }
 
 .profile-action-btn {
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--secondary, rgba(255, 255, 255, 0.08));
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
   display: flex;
@@ -148,7 +157,8 @@
   justify-content: center;
   color: var(--foreground);
   cursor: pointer;
-  transition: background 0.15s ease;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .profile-action-btn:hover {
@@ -661,8 +671,8 @@
 
 /* ─── Profile Layout Helpers ─── */
 .profile-skeleton-item {
-  height: 48px;
-  border-radius: 10px;
+  height: 82px;
+  border-radius: 12px;
   width: 100%;
 }
 

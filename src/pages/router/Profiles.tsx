@@ -223,65 +223,57 @@ export default function ProfilesPage() {
                 className="profile-card-item"
                 onClick={() => handleOpenEditDrawer(profile)}
               >
-                {/* Left: Icon, Name & Single-row Badges */}
-                <div className="profile-card-left">
-                  <div className="profile-card-icon">
-                    <Layers size={13} />
+                {/* Top Row: Icon, Full Name & Edit Action */}
+                <div className="profile-card-top">
+                  <div className="profile-card-left">
+                    <div className="profile-card-icon">
+                      <Layers size={14} />
+                    </div>
+
+                    <strong className="profile-card-name" title={profile.name}>
+                      {profile.name}
+                    </strong>
                   </div>
 
-                  <strong className="profile-card-name" title={profile.name}>
-                    {profile.name}
-                  </strong>
-
-                  <div className="profile-badge-row">
-                    {/* Price Badge */}
-                    <div className="profile-badge-slot-price">
-                      {hasPrice && (
-                        <span className="profile-meta-badge price">
-                          <DollarSign size={9.5} className="flex-shrink-0" />
-                          <span>{profile.formattedPrice || profile.price}</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Validity Badge */}
-                    <div className="profile-badge-slot-time">
-                      <span className="profile-meta-badge time">
-                        <Clock size={9.5} className="flex-shrink-0" />
-                        <span>{displayValidity}</span>
-                      </span>
-                    </div>
-
-                    {/* Data Limit Badge */}
-                    <div className="profile-badge-slot-data">
-                      <span className="profile-meta-badge data">
-                        <HardDrive size={9.5} className="flex-shrink-0" />
-                        <span>{displayData}</span>
-                      </span>
-                    </div>
-
-                    {/* Optional Vouchers Count Badge */}
-                    {profile.vouchersCount !== undefined && profile.vouchersCount > 0 && (
-                      <span className="profile-meta-badge vouchers">
-                        <Tag size={9.5} className="flex-shrink-0" />
-                        <span>{profile.vouchersCount}</span>
-                      </span>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    className="profile-action-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenEditDrawer(profile);
+                    }}
+                    title={t('profiles.editProfileTitle')}
+                  >
+                    <Pencil size={12} />
+                  </button>
                 </div>
 
-                {/* Right: Edit Action */}
-                <button
-                  type="button"
-                  className="profile-action-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleOpenEditDrawer(profile);
-                  }}
-                  title={t('profiles.editProfileTitle')}
-                >
-                  <Pencil size={12} />
-                </button>
+                {/* Bottom Row: Compact Metadata Badges */}
+                <div className="profile-badge-row">
+                  {hasPrice && (
+                    <span className="profile-meta-badge price">
+                      <DollarSign size={10} className="flex-shrink-0" />
+                      <span>{profile.formattedPrice || profile.price}</span>
+                    </span>
+                  )}
+
+                  <span className="profile-meta-badge time">
+                    <Clock size={10} className="flex-shrink-0" />
+                    <span>{displayValidity}</span>
+                  </span>
+
+                  <span className="profile-meta-badge data">
+                    <HardDrive size={10} className="flex-shrink-0" />
+                    <span>{displayData}</span>
+                  </span>
+
+                  {profile.vouchersCount !== undefined && profile.vouchersCount > 0 && (
+                    <span className="profile-meta-badge vouchers">
+                      <Tag size={10} className="flex-shrink-0" />
+                      <span>{profile.vouchersCount}</span>
+                    </span>
+                  )}
+                </div>
               </div>
             );
           })}
